@@ -44,7 +44,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Extensions.Arrays.Bytes" Version="11.0.83" />
-        <PackageReference Include="Soenneker.Utils.Json" Version="11.0.2813" />
+        <PackageReference Include="Soenneker.Extensions.Arrays.Bytes" Version="11.0.84" />
+        <PackageReference Include="Soenneker.Utils.Json" Version="11.0.2814" />
     </ItemGroup>
 </Project>
