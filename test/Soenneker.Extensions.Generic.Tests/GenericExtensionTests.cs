@@ -1,3 +1,5 @@
+using System;
+using System.Text.Json;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -9,9 +11,15 @@ namespace Soenneker.Extensions.Generic.Tests;
 public class GenericExtensionTests : UnitTest
 {
     [Test]
-    public void Default()
+    public void ToBase64Json_matches_generated_serialization_on_repeated_calls()
     {
-
+        var info = TestJsonContext.Get<StreamPayload>();
+        foreach (int id in new[] { 1, int.MaxValue, 0 })
+        {
+            var value = new StreamPayload { Id = id };
+            string expected = Convert.ToBase64String(JsonSerializer.SerializeToUtf8Bytes(value, info));
+            value.ToBase64Json(info).Should().Be(expected);
+        }
     }
 
     [Test]

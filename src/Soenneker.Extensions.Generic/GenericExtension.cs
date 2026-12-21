@@ -7,7 +7,6 @@ using System.Diagnostics.Contracts;
 using System.IO;
 using System.Text.Json;
 using System.Threading;
-using Soenneker.Extensions.Arrays.Bytes;
 
 namespace Soenneker.Extensions.Generic;
 
@@ -87,8 +86,26 @@ public static class GenericExtension
         if (obj == null)
             throw new ArgumentNullException(nameof(obj));
 
-        byte[] bytes = JsonUtil.SerializeToUtf8Bytes(obj, typeInfo);
+        ArgumentNullException.ThrowIfNull(typeInfo);
+        JsonSerializerOptions options = typeInfo.Options;
+        if (options.WriteIndented || options.Encoder is not null || options.MaxDepth is not (0 or 64))
+            return Convert.ToBase64String(JsonUtil.SerializeToUtf8Bytes(obj, typeInfo));
 
-        return bytes.ToBase64String();
+        // Detach during serialization so nested converters cannot overwrite the active buffer.
+        Base64JsonBuffer buffer = _buffer ?? new Base64JsonBuffer();
+        _buffer = null;
+        try
+        {
+            JsonSerializer.Serialize(buffer.Writer, obj, typeInfo);
+            return Convert.ToBase64String(buffer.WrittenSpan);
+        }
+        finally
+        {
+            buffer.Reset();
+            _buffer = buffer;
+        }
     }
+
+    [ThreadStatic]
+    private static Base64JsonBuffer? _buffer;
 }
